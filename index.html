@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Form</title>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+</head>
+
+<body>
+
+<h2 align="center">Student Form</h2>
+
+<table align="center" border="1" cellpadding="5">
+
+<tr>
+    <td>Name</td>
+    <td><input type="text" id="name"></td>
+</tr>
+
+<tr>
+    <td>Age</td>
+    <td><input type="number" id="age"></td>
+</tr>
+
+<tr>
+    <td>Gender</td>
+    <td>
+        <input type="radio" name="gender" value="Male" checked> Male
+        <input type="radio" name="gender" value="Female"> Female
+    </td>
+</tr>
+
+<tr>
+    <td>Course</td>
+    <td>
+        <select id="course">
+            <option>Java</option>
+            <option>Python</option>
+            <option>JavaScript</option>
+        </select>
+    </td>
+</tr>
+
+<tr>
+    <td>Email</td>
+    <td><input type="email" id="email"></td>
+</tr>
+
+<tr>
+    <td colspan="2">
+        <button onclick="addStudent()">Save</button>
+    </td>
+</tr>
+
+</table>
+
+<br><br>
+
+<table border="1" align="center" id="studentTable">
+
+<tr>
+    <th>Name</th>
+    <th>Age</th>
+    <th>Course</th>
+    <th>Gender</th>
+    <th>Email</th>
+    <th>Action</th>
+</tr>
+
+</table>
+
+<script>
+
+    // Firebase Configuration
+    var firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "praveen1-project.firebaseapp.com",
+        projectId: "praveen1-project",
+        storageBucket: "praveen1-project.firebasestorage.app",
+        messagingSenderId: "519072614788",
+        appId: "1:519072614788:web:29dae2545f335d9d87f5d1",
+        measurementId: "G-2XET41S5JR"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+
+    // Firestore
+    var db = firebase.firestore();
+
+    function addStudent() {
+
+        var name = document.getElementById("name").value;
+        var age = document.getElementById("age").value;
+        var course = document.getElementById("course").value;
+        var email = document.getElementById("email").value;
+
+        var gender = document.querySelector('input[name="gender"]:checked').value;
+
+        // Add to table
+        var table = document.getElementById("studentTable");
+
+        var row = table.insertRow();
+
+        row.insertCell(0).innerHTML = name;
+        row.insertCell(1).innerHTML = age;
+        row.insertCell(2).innerHTML = course;
+        row.insertCell(3).innerHTML = gender;
+        row.insertCell(4).innerHTML = email;
+
+        row.insertCell(5).innerHTML =
+        "<button onclick='deleteStudent(this)'>Delete</button>";
+
+        // Save to Firestore
+        db.collection("students").add({
+            name: name,
+            age: age,
+            course: course,
+            gender: gender,
+            email: email
+        })
+        .then(function () {
+            alert("Student Saved Successfully");
+        })
+        .catch(function (error) {
+            alert(error);
+        });
+
+        // Clear input fields
+        document.getElementById("name").value = "";
+        document.getElementById("age").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("course").selectedIndex = 0;
+        document.querySelector('input[value="Male"]').checked = true;
+    }
+
+    function deleteStudent(button) {
+        button.parentNode.parentNode.remove();
+    }
+
+</script>
+
+</body>
+</html>
